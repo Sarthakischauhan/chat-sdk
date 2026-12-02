@@ -15,13 +15,15 @@ const cssFiles = [
 ];
 
 export default defineConfig({
-  entry: { index: "src/index.ts", widgets: "src/widgets/index.ts" },
+  entry: { index: "src/index.ts", widgets: "src/widgets/index.ts", "generative-ui": "src/generative-ui.tsx" },
   banner: { js: '"use client";' },
   format: ["esm", "cjs"],
   dts: true,
   sourcemap: true,
   clean: true,
   external: [
+    "@json-render/react",
+    "@ui-sdk/react/agent",
     "react",
     "react-dom",
     "react/jsx-runtime",

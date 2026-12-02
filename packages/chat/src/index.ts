@@ -67,7 +67,7 @@ export type {
   ChatThread,
   EditMessageInput,
   SendMessageInput,
-} from "@sarchauhan/adapter";
+} from "./types";
 export { defineAdapter } from "@sarchauhan/adapter";
 export type {
   AgentEvent,
@@ -109,3 +109,12 @@ export {
 } from "@sarchauhan/protocol";
 
 export * from "./widgets/index";
+
+export {
+  createJsonRenderPart,
+  createJsonRenderWidget,
+  createUiSdkTools,
+  JSON_RENDER_WIDGET,
+  type UiActionRequest,
+  type UiSdkTools,
+} from "./integrations";

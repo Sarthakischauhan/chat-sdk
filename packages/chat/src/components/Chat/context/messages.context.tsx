@@ -11,6 +11,7 @@ import {
   type ReactNode,
 } from "react";
 import { flushSync } from "react-dom";
+import type { UiSdkTools } from "../../../integrations";
 import type { ChatAdapter, ChatMessage, ChatStatus } from "../../../types";
 import { getUserDisplayText } from "../../../lib/message/user";
 import {
@@ -52,10 +53,11 @@ const MessagesContext = createContext<MessagesContextValue | null>(null);
 
 type MessagesProviderProps = {
   adapter: ChatAdapter;
+  uiTools?: UiSdkTools;
   children: ReactNode;
 };
 
-export function MessagesProvider({ adapter, children }: MessagesProviderProps) {
+export function MessagesProvider({ adapter, uiTools, children }: MessagesProviderProps) {
   const { activeThreadId, activeThreadIdRef, setThreads, setIsLoadingThread } = useThread();
   const { providerRef, modelRef, thinkingLevelsRef } = useModel();
 
@@ -66,11 +68,13 @@ export function MessagesProvider({ adapter, children }: MessagesProviderProps) {
   const messagesRef = useRef(messages);
   const statusRef = useRef(status);
   const adapterRef = useRef(adapter);
+  const uiToolsRef = useRef(uiTools);
   const abortRef = useRef<AbortController | null>(null);
 
   messagesRef.current = messages;
   statusRef.current = status;
   adapterRef.current = adapter;
+  uiToolsRef.current = uiTools;
 
   useEffect(() => {
     let cancelled = false;
@@ -138,6 +142,19 @@ export function MessagesProvider({ adapter, children }: MessagesProviderProps) {
       const responseStartedAt = Date.now();
       let receivedVisibleResponse = false;
 
+      const tools = uiToolsRef.current;
+      const signal = abortController.signal;
+      const turnUiTools: UiSdkTools | undefined = tools && {
+        ui_snapshot: () => {
+          signal.throwIfAborted();
+          return tools.ui_snapshot();
+        },
+        ui_act: (request) => {
+          signal.throwIfAborted();
+          return tools.ui_act(request, signal);
+        },
+      };
+
       try {
         for await (const assistantMessage of adapterRef.current.sendMessage({
           threadId,
@@ -146,7 +163,8 @@ export function MessagesProvider({ adapter, children }: MessagesProviderProps) {
           provider,
           model,
           thinkingLevel,
-          signal: abortController.signal,
+          signal,
+          ...(turnUiTools && { uiTools: turnUiTools }),
         })) {
           if (!receivedVisibleResponse && hasVisibleAssistantContent(assistantMessage)) {
             receivedVisibleResponse = true;

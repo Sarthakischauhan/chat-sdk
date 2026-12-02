@@ -4,6 +4,7 @@ import { PenSquare } from "lucide-react";
 import type { CSSProperties } from "react";
 import { useCallback, useLayoutEffect, useMemo, useRef } from "react";
 import type { ChatAdapter } from "../types";
+import { JSON_RENDER_WIDGET, type UiSdkTools } from "../integrations";
 import { ThemeProvider, useTheme, type ChatTheme } from "../theme/theme.context";
 import { ThemeToggle } from "../theme/theme.toggle";
 import { ChatComposer, type ComposerCollapsedVariant } from "./Chat/chat";
@@ -16,6 +17,7 @@ import {
   createWidgetRegistry,
   WidgetProvider,
   type ChatWidgetInput,
+  type ChatWidgetComponent,
   type WidgetResponse,
 } from "./Widget/widget.context";
 
@@ -28,6 +30,10 @@ type ChatProps = {
   style?: CSSProperties;
   /** Widget map or defineWidget(...) array. */
   widgets?: ChatWidgetInput;
+  /** Renderer for json-render parts emitted by the adapter. */
+  generatedView?: ChatWidgetComponent;
+  /** Browser tools passed to the adapter for each live turn. */
+  uiTools?: UiSdkTools;
   /** Controlled theme. Omit to manage theme internally. */
   theme?: ChatTheme;
   defaultTheme?: ChatTheme;
@@ -151,6 +157,8 @@ export function Chat({
   registryUrl,
   style,
   widgets,
+  generatedView,
+  uiTools,
   theme,
   defaultTheme = "system",
   onThemeChange,
@@ -165,6 +173,10 @@ export function Chat({
   state,
   reasoning,
 }: ChatProps) {
+  const registry = useMemo(() => generatedView ? {
+    ...createWidgetRegistry(widgets),
+    [JSON_RENDER_WIDGET]: generatedView,
+  } : widgets, [generatedView, widgets]);
   return (
     <ThemeProvider
       theme={theme}
@@ -173,6 +185,7 @@ export function Chat({
     >
       <ChatContextProvider
         adapter={adapter}
+        uiTools={uiTools}
         defaultThreadId={defaultThreadId}
         defaultProvider={defaultProvider}
         registryUrl={registryUrl}
@@ -180,7 +193,7 @@ export function Chat({
         <ChatShell
           className={className}
           style={style}
-          widgets={widgets}
+          widgets={registry}
           showThemeToggle={showThemeToggle}
           showModelSelector={showModelSelector}
           collapsedVariant={collapsedVariant}

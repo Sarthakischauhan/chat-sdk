@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import type { UiSdkTools } from "../../../integrations";
 import type { ChatAdapter } from "../../../types";
 import { ComposerProvider } from "./composer.context";
 import { MessagesProvider } from "./messages.context";
@@ -10,6 +11,7 @@ import { ProviderId } from "./types";
 
 export type ChatContextProviderProps = {
   adapter: ChatAdapter;
+  uiTools?: UiSdkTools;
   children: ReactNode;
   defaultProvider?: string;
   defaultThreadId?: string;
@@ -18,6 +20,7 @@ export type ChatContextProviderProps = {
 
 export function ChatContextProvider({
   adapter,
+  uiTools,
   children,
   defaultProvider = ProviderId.MOCK,
   defaultThreadId,
@@ -26,7 +29,7 @@ export function ChatContextProvider({
   return (
     <ModelProvider defaultProvider={defaultProvider} registryUrl={registryUrl}>
       <ThreadProvider adapter={adapter} defaultThreadId={defaultThreadId}>
-        <MessagesProvider adapter={adapter}>
+        <MessagesProvider adapter={adapter} uiTools={uiTools}>
           <ComposerProvider>{children}</ComposerProvider>
         </MessagesProvider>
       </ThreadProvider>

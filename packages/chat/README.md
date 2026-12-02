@@ -184,3 +184,41 @@ import "@sarchauhan/chat/styles.css";
 Props include `query`, `results` (`url`, optional `title` and `snippet`), `total`, `maxResults` (default 5), `defaultOpen`, and shared tool state/error/timing props. Only HTTP(S) source URLs become links. Snippets remain accepted in result data but are not displayed. The host supplies search results; this component does not perform searches.
 
 `MessageContent` maps `web_search`, `search_web`, and `web-search` tools to the `web-search` widget. Inputs accept `query`, `search`, or `q`; outputs accept a `results` or `sources` array (or a direct array). Each result accepts `url`/`link`/`href` and `snippet`/`text`/`content`/`description`. Unrecognized output keeps the raw tool view. File search and grep keep using `SearchWidget`. Explicit widget parts use `name: "web-search"`.
+
+### Generative UI and browser actions
+
+Install the optional React integrations:
+
+```sh
+npm install @json-render/react@^0.23.2 @ui-sdk/react@0.1.0-beta.23 @ui-sdk/core@0.1.0-beta.23
+```
+
+Use `createGeneratedView` with your json-render registry and a parser that
+accepts only your catalog's supported specs. Pass the resulting component to
+`Chat`. When your adapter yields an assistant message containing
+`createJsonRenderPart(id, spec)`, Chat mounts the view and supplies its
+json-render providers.
+
+```tsx
+import { Chat, createJsonRenderPart } from "@sarchauhan/chat";
+import { createBrowserUiTools, createGeneratedView } from "@sarchauhan/chat/generative-ui";
+
+const generatedView = createGeneratedView({ registry, parseSpec: validateSpec });
+
+// Initialize once in the browser. Allow only actions intended for the agent.
+const uiTools = createBrowserUiTools({
+  allow: ({ component, action }) => component === "filter" && action === "setValue",
+});
+
+<Chat adapter={adapter} generatedView={generatedView} uiTools={uiTools} />;
+```
+
+The adapter receives `uiTools` in `sendMessage`. Call `ui_snapshot()` to list
+mounted UI SDK controls and `await ui_act({ steps })` to run a model-requested
+action. The adapter is responsible for returning tool results to its model or
+server. The handlers run in the browser, so keep them out of serialized request
+bodies. Register controls with UI SDK in the components your registry renders.
+Chat forwards the current turn's abort signal to the UI SDK bridge.
+
+The root package also exposes `createJsonRenderWidget` and `createUiSdkTools`
+for custom renderers and existing bridges.

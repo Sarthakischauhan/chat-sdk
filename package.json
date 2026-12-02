@@ -42,7 +42,8 @@
     "eslint": "^9",
     "eslint-config-next": "16.4.2",
     "typescript": "^5",
-    "tsup": "^8.5.1"
+    "tsup": "^8.5.1",
+    "playwright": "1.55.1"
   },
   "ignoreScripts": [
     "sharp",
