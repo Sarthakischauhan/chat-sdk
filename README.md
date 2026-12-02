@@ -47,11 +47,8 @@ npm run dev:ai-sdk              # AI SDK example
 npm run build:symphony-example  # SDK + Symphony app
 npm run build:ai-sdk-example    # SDK + AI SDK app
 npm run tui                     # terminal demo
-npm run dev:dropmark            # keyless json-render + UI SDK example
 ```
 
 Configure example-specific environment/database settings using [the Symphony guide](examples/next-symphony/README.md) or [the AI SDK guide](examples/next-ai-sdk/README.md).
 
 The protocol supports text, reasoning, tool states, sources, files, data, and widgets. It mirrors AI SDK UI stream shapes while providing a transport-neutral render model and event reducers usable with any backend.
-
-[Dropmark](examples/dropmark/README.md) includes a generated arrangement widget and browser actions for editing and playback. It runs locally without credentials.

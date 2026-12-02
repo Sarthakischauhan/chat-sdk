@@ -35,6 +35,11 @@
       "types": "./dist/widgets.d.ts",
       "import": "./dist/widgets.mjs",
       "require": "./dist/widgets.js"
+    },
+    "./generative-ui": {
+      "types": "./dist/generative-ui.d.ts",
+      "import": "./dist/generative-ui.mjs",
+      "require": "./dist/generative-ui.js"
     }
   },
   "files": [
@@ -48,7 +53,9 @@
   },
   "peerDependencies": {
     "react": ">=18",
-    "react-dom": ">=18"
+    "react-dom": ">=18",
+    "@json-render/react": "^0.23.2",
+    "@ui-sdk/react": "0.1.0-beta.23"
   },
   "dependencies": {
     "@fontsource/geist-mono": "^5.2.6",
@@ -71,9 +78,20 @@
     "@types/react-dom": "^19",
     "jsdom": "^30.1.1",
     "tsup": "^8.5.0",
-    "typescript": "^5"
+    "typescript": "^5",
+    "@json-render/react": "0.23.2",
+    "@ui-sdk/react": "0.1.0-beta.23",
+    "@ui-sdk/core": "0.1.0-beta.23"
   },
   "sideEffects": [
     "**/*.css"
-  ]
+  ],
+  "peerDependenciesMeta": {
+    "@json-render/react": {
+      "optional": true
+    },
+    "@ui-sdk/react": {
+      "optional": true
+    }
+  }
 }

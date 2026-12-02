@@ -11,8 +11,7 @@
     "examples/tui",
     "storybook",
     "examples/next-symphony",
-    "examples/next-ai-sdk",
-    "examples/dropmark"
+    "examples/next-ai-sdk"
   ],
   "scripts": {
     "dev": "npm run dev -w @sarchauhan/example-next-symphony",
@@ -34,8 +33,7 @@
     "prisma:generate": "npm run prisma:generate -w @sarchauhan/example-next-symphony",
     "prisma:push": "npm run prisma:push -w @sarchauhan/example-next-symphony",
     "build:symphony-example": "npm run build:chat && npm run build -w @sarchauhan/example-next-symphony",
-    "test": "npm run build:chat && node --test packages/chat/test/*.test.mjs",
-    "dev:dropmark": "npm run build:chat && npm run dev -w @sarchauhan/example-dropmark"
+    "test": "npm run build:chat && node --test packages/chat/test/*.test.mjs"
   },
   "devDependencies": {
     "@types/node": "^20",

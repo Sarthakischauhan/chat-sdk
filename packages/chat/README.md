@@ -185,28 +185,40 @@ Props include `query`, `results` (`url`, optional `title` and `snippet`), `total
 
 `MessageContent` maps `web_search`, `search_web`, and `web-search` tools to the `web-search` widget. Inputs accept `query`, `search`, or `q`; outputs accept a `results` or `sources` array (or a direct array). Each result accepts `url`/`link`/`href` and `snippet`/`text`/`content`/`description`. Unrecognized output keeps the raw tool view. File search and grep keep using `SearchWidget`. Explicit widget parts use `name: "web-search"`.
 
-### Render a generated view and expose its controls
+### Generative UI and browser actions
 
-Register a json-render widget and emit a corresponding part through your chat adapter.
-The host validates the spec against its own catalog and owns the renderer's providers,
-registry, and action handlers. For example, with an existing React json-render integration:
+Install the optional React integrations:
 
-```tsx
-const GeneratedView = createJsonRenderWidget({
-  parseSpec: validateSpec,
-  render: (spec) => <Renderer spec={spec} registry={registry} />,
-});
-const widgets = { [JSON_RENDER_WIDGET]: GeneratedView };
-
-// Pass widgets to <Chat widgets={widgets} />.
-// In an assistant message's parts:
-const part = createJsonRenderPart("arrangement-1", spec);
+```sh
+npm install @json-render/react@^0.23.2 @ui-sdk/react@0.1.0-beta.23 @ui-sdk/core@0.1.0-beta.23
 ```
 
-If the registered components expose Vercel UI SDK actions, create its browser bridge
-with `createAgent` from `@ui-sdk/react/agent`. Pass the bridge to
-`createUiSdkTools` to get `ui_snapshot()` and `ui_act({ steps })`. Route your
-agent's client tool calls to those handlers after the components mount. Configure
-the bridge's permissions for the state and actions your app exposes. The host
-owns the model connection and transport, and installs the renderer and UI SDK
-versions it uses. Chat SDK does not bundle either dependency.
+Use `createGeneratedView` with your json-render registry and a parser that
+accepts only your catalog's supported specs. Pass the resulting component to
+`Chat`. When your adapter yields an assistant message containing
+`createJsonRenderPart(id, spec)`, Chat mounts the view and supplies its
+json-render providers.
+
+```tsx
+import { Chat, createJsonRenderPart } from "@sarchauhan/chat";
+import { createBrowserUiTools, createGeneratedView } from "@sarchauhan/chat/generative-ui";
+
+const generatedView = createGeneratedView({ registry, parseSpec: validateSpec });
+
+// Initialize once in the browser. Allow only actions intended for the agent.
+const uiTools = createBrowserUiTools({
+  allow: ({ component, action }) => component === "filter" && action === "setValue",
+});
+
+<Chat adapter={adapter} generatedView={generatedView} uiTools={uiTools} />;
+```
+
+The adapter receives `uiTools` in `sendMessage`. Call `ui_snapshot()` to list
+mounted UI SDK controls and `await ui_act({ steps })` to run a model-requested
+action. The adapter is responsible for returning tool results to its model or
+server. The handlers run in the browser, so keep them out of serialized request
+bodies. Register controls with UI SDK in the components your registry renders.
+Chat forwards the current turn's abort signal to the UI SDK bridge.
+
+The root package also exposes `createJsonRenderWidget` and `createUiSdkTools`
+for custom renderers and existing bridges.

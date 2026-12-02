@@ -32,10 +32,12 @@ export type UiActionRequest = {
 /** Adapt a browser-side UI SDK agent bridge to a chat transport. */
 export function createUiSdkTools<Snapshot, Result>(bridge: {
   snapshot: () => Snapshot;
-  act: (request: UiActionRequest) => Result;
+  act: (request: UiActionRequest, options?: { signal?: AbortSignal }) => Result;
 }) {
   return {
     ui_snapshot: () => bridge.snapshot(),
-    ui_act: (request: UiActionRequest) => bridge.act(request),
+    ui_act: (request: UiActionRequest, signal?: AbortSignal) => bridge.act(request, signal ? { signal } : undefined),
   };
 }
+
+export type UiSdkTools = ReturnType<typeof createUiSdkTools<unknown, unknown>>;
