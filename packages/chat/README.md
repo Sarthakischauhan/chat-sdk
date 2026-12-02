@@ -184,3 +184,29 @@ import "@sarchauhan/chat/styles.css";
 Props include `query`, `results` (`url`, optional `title` and `snippet`), `total`, `maxResults` (default 5), `defaultOpen`, and shared tool state/error/timing props. Only HTTP(S) source URLs become links. Snippets remain accepted in result data but are not displayed. The host supplies search results; this component does not perform searches.
 
 `MessageContent` maps `web_search`, `search_web`, and `web-search` tools to the `web-search` widget. Inputs accept `query`, `search`, or `q`; outputs accept a `results` or `sources` array (or a direct array). Each result accepts `url`/`link`/`href` and `snippet`/`text`/`content`/`description`. Unrecognized output keeps the raw tool view. File search and grep keep using `SearchWidget`. Explicit widget parts use `name: "web-search"`.
+
+### Render a generated view and expose its controls
+
+Register a json-render widget and emit a corresponding part through your chat adapter.
+The host validates the spec against its own catalog and owns the renderer's providers,
+registry, and action handlers. For example, with an existing React json-render integration:
+
+```tsx
+const GeneratedView = createJsonRenderWidget({
+  parseSpec: validateSpec,
+  render: (spec) => <Renderer spec={spec} registry={registry} />,
+});
+const widgets = { [JSON_RENDER_WIDGET]: GeneratedView };
+
+// Pass widgets to <Chat widgets={widgets} />.
+// In an assistant message's parts:
+const part = createJsonRenderPart("arrangement-1", spec);
+```
+
+If the registered components expose Vercel UI SDK actions, create its browser bridge
+with `createAgent` from `@ui-sdk/react/agent`. Pass the bridge to
+`createUiSdkTools` to get `ui_snapshot()` and `ui_act({ steps })`. Route your
+agent's client tool calls to those handlers after the components mount. Configure
+the bridge's permissions for the state and actions your app exposes. The host
+owns the model connection and transport, and installs the renderer and UI SDK
+versions it uses. Chat SDK does not bundle either dependency.

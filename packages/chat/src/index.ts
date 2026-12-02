@@ -109,3 +109,11 @@ export {
 } from "@sarchauhan/protocol";
 
 export * from "./widgets/index";
+
+export {
+  createJsonRenderPart,
+  createJsonRenderWidget,
+  createUiSdkTools,
+  JSON_RENDER_WIDGET,
+  type UiActionRequest,
+} from "./integrations";
