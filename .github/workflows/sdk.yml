@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   sdk:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -26,10 +26,12 @@ jobs:
       - run: node packages/chat/test/package-smoke.mjs
       - name: Install browser test runtime
         run: |
-          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
           npx playwright install --with-deps chromium
+      - run: npm run build -w @sarchauhan/example-dropmark
       - name: Desktop and mobile browser smoke
         run: node packages/chat/test/browser-smoke.cjs
+      - name: Dropmark integration smoke
+        run: node examples/dropmark/smoke.cjs
       - name: Upload UI screenshots
         if: always()
         uses: actions/upload-artifact@v4
