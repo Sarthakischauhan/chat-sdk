@@ -2,9 +2,14 @@
 
 ## Unreleased
 
+## 0.0.3
+
 - Render generic tools as consistent result-only rows, without dumping their input or repeating errors.
 - Hide empty tool-row bodies and chevrons.
 - Add compact web search source rows and automatic web-search tool rendering, with safe links, source expansion, shared tool states, and Storybook examples.
+- Add the orb thinking state with a live reasoning popover.
+- Render subagents as compact tool rows that open a chronological activity modal.
+- Depend on `@sarchauhan/adapter@0.0.3`, which requires protocol `0.0.3`.
 
 ## 0.0.2
 
