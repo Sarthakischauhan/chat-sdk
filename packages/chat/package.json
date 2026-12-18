@@ -53,7 +53,7 @@
   "dependencies": {
     "@fontsource/geist-mono": "^5.2.6",
     "@fontsource/geist-sans": "^5.2.6",
-    "@sarchauhan/adapter": "0.0.3",
+    "@sarchauhan/adapter": "0.0.1",
     "@sarchauhan/code-markdown": "^0.0.3",
     "@sarchauhan/protocol": "0.0.3",
     "class-variance-authority": "^0.7.1",

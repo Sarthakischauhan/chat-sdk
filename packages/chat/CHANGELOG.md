@@ -9,7 +9,7 @@
 - Add compact web search source rows and automatic web-search tool rendering, with safe links, source expansion, shared tool states, and Storybook examples.
 - Add the orb thinking state with a live reasoning popover.
 - Render subagents as compact tool rows that open a chronological activity modal.
-- Depend on `@sarchauhan/adapter@0.0.3`, which requires protocol `0.0.3`.
+- Depend on `@sarchauhan/protocol@0.0.3` and `@sarchauhan/adapter@0.0.1`.
 
 ## 0.0.2
 

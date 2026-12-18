@@ -18,7 +18,7 @@
     "@electric-sql/pglite": "^0.4.5",
     "lucide-react": "^1.11.0",
     "@sarchauhan/chat": "0.0.3",
-    "@sarchauhan/adapter": "0.0.3",
+    "@sarchauhan/adapter": "0.0.1",
     "@sarchauhan/protocol": "0.0.3",
     "@ai-sdk/anthropic": "^3.0.44",
     "@ai-sdk/google": "^3.0.29",
@@ -26,7 +26,7 @@
     "@ai-sdk/react": "^3.0.88",
     "ai": "^6.0.88",
     "ollama-ai-provider-v2": "^3.5.0",
-    "@sarchauhan/adapter-ai-sdk": "0.0.2"
+    "@sarchauhan/adapter-ai-sdk": "0.0.1"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.1.18",
