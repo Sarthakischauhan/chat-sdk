@@ -116,3 +116,110 @@ export type WebSearchWidgetProps = ToolWidgetProps & {
   maxResults?: number;
   defaultOpen?: boolean;
 };
+
+export type PlanStepStatus = "pending" | "in_progress" | "completed" | "failed" | "skipped";
+export type PlanStep = {
+  id?: string;
+  title: string;
+  status: PlanStepStatus;
+  detail?: string;
+  durationMs?: number | null;
+};
+export type PlanWidgetProps = ToolWidgetProps & {
+  title?: string;
+  steps: PlanStep[];
+  defaultOpen?: boolean;
+};
+
+export type ChangesetFileStatus = "added" | "modified" | "deleted" | "renamed";
+export type ChangesetFile = {
+  path: string;
+  previousPath?: string;
+  status?: ChangesetFileStatus;
+  additions?: number;
+  deletions?: number;
+  diff?: string;
+  before?: string;
+  after?: string;
+};
+export type ChangesetWidgetProps = ToolWidgetProps & {
+  title?: string;
+  files: ChangesetFile[];
+  branch?: string;
+  prUrl?: string;
+  onSelectFile?: (file: ChangesetFile) => void;
+  defaultOpen?: boolean;
+};
+
+export type TestCaseStatus = "passed" | "failed" | "skipped" | "running";
+export type TestCase = {
+  name: string;
+  suite?: string;
+  status: TestCaseStatus;
+  durationMs?: number | null;
+  error?: string;
+  file?: string;
+  line?: number;
+};
+export type TestResultsWidgetProps = ToolWidgetProps & {
+  title?: string;
+  command?: string;
+  cases?: TestCase[];
+  passed?: number;
+  failed?: number;
+  skipped?: number;
+  defaultOpen?: boolean;
+};
+
+export type PrCheckStatus = "passed" | "failed" | "running" | "pending";
+export type PrCheck = {
+  name: string;
+  status: PrCheckStatus;
+  url?: string;
+  durationMs?: number | null;
+};
+export type PullRequestStatus = "open" | "merged" | "draft" | "closed";
+export type PullRequestWidgetProps = {
+  title: string;
+  number?: number;
+  url?: string;
+  status?: PullRequestStatus;
+  headBranch?: string;
+  baseBranch?: string;
+  additions?: number;
+  deletions?: number;
+  changedFiles?: number;
+  checks?: PrCheck[];
+  className?: string;
+};
+
+export type BrowserConsoleEntry = {
+  level: "log" | "warn" | "error";
+  text: string;
+};
+export type BrowserPreviewWidgetProps = {
+  url: string;
+  title?: string;
+  viewport?: "desktop" | "tablet" | "mobile";
+  consoleLogs?: BrowserConsoleEntry[];
+  height?: number;
+  className?: string;
+};
+
+export type FileTreeNodeStatus = "added" | "modified" | "deleted" | "untracked";
+export type FileTreeNode = {
+  name: string;
+  path: string;
+  kind: "file" | "directory";
+  status?: FileTreeNodeStatus;
+  size?: number;
+  children?: FileTreeNode[];
+};
+export type FileTreeWidgetProps = {
+  root?: string;
+  nodes: FileTreeNode[];
+  selectedPath?: string;
+  onSelectFile?: (node: FileTreeNode) => void;
+  defaultExpandedDepth?: number;
+  className?: string;
+};
