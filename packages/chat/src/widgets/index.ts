@@ -6,6 +6,12 @@ export { QuestionWidget } from "./question";
 export { AskedWidget } from "./asked";
 export { TerminalWidget } from "./terminal";
 export { ApprovalWidget } from "./approval";
+export { PlanWidget } from "./plan";
+export { ChangesetWidget } from "./changeset";
+export { TestResultsWidget } from "./test-results";
+export { PullRequestWidget } from "./pull-request";
+export { BrowserPreviewWidget } from "./browser-preview";
+export { FileTreeWidget } from "./file-tree";
 export { GenericToolWidget, toolLabel, toolResultText } from "./generic-tool";
 export { formatDuration, formatStatus, formatSummary } from "./format";
 export { prebuiltWidgets } from "./registry";
@@ -40,6 +46,24 @@ export type {
   TerminalStream,
   ApprovalWidgetProps,
   WidgetState,
+  PlanStep,
+  PlanStepStatus,
+  PlanWidgetProps,
+  ChangesetFile,
+  ChangesetFileStatus,
+  ChangesetWidgetProps,
+  TestCase,
+  TestCaseStatus,
+  TestResultsWidgetProps,
+  PrCheck,
+  PrCheckStatus,
+  PullRequestStatus,
+  PullRequestWidgetProps,
+  BrowserConsoleEntry,
+  BrowserPreviewWidgetProps,
+  FileTreeNode,
+  FileTreeNodeStatus,
+  FileTreeWidgetProps,
 } from "./types";
 
 export { ArtifactWidget, ArtifactsWidget, safeArtifactUrl, formatArtifactSize } from "./artifact";

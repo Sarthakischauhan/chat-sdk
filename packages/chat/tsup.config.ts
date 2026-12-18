@@ -10,6 +10,7 @@ const cssFiles = [
   "blocks.css",
   "chips.css",
   "widgets.css",
+  "workspace.css",
   "theme/typography.css",
   "theme/tokens.css",
 ];

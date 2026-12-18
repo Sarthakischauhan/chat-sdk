@@ -15,9 +15,21 @@ import { SearchWidget } from "./search";
 import { WebSearchWidget } from "./web-search";
 import { TerminalWidget } from "./terminal";
 import { ApprovalWidget } from "./approval";
+import { PlanWidget } from "./plan";
+import { ChangesetWidget } from "./changeset";
+import { TestResultsWidget } from "./test-results";
+import { PullRequestWidget } from "./pull-request";
+import { BrowserPreviewWidget } from "./browser-preview";
+import { FileTreeWidget } from "./file-tree";
 import type {
+  BrowserConsoleEntry,
+  ChangesetFile,
+  FileTreeNode,
+  PlanStep,
+  PrCheck,
   QuestionOption,
   TerminalChunk,
+  TestCase,
   ToolSummary,
   ToolWidgetProps,
 } from "./types";
@@ -197,6 +209,193 @@ function Subagent(props: WidgetComponentProps) {
   const subagent = parseSubagent(props.subagent ?? props);
   return subagent ? <SubagentWidget subagent={subagent} /> : <p className="chat-widget-empty">Agent details are unavailable.</p>;
 }
+function Plan(props: WidgetComponentProps) {
+  const steps: PlanStep[] = Array.isArray(props.steps)
+    ? props.steps.flatMap((item) => {
+        if (!isRecord(item) || typeof item.title !== "string") return [];
+        const status =
+          item.status === "in_progress" ||
+          item.status === "completed" ||
+          item.status === "failed" ||
+          item.status === "skipped"
+            ? item.status
+            : "pending";
+        return [{
+          id: typeof item.id === "string" ? item.id : undefined,
+          title: item.title,
+          status,
+          detail: typeof item.detail === "string" ? item.detail : undefined,
+          durationMs: intOrNull(item.durationMs),
+        }];
+      })
+    : [];
+  return (
+    <PlanWidget
+      {...common(props)}
+      title={str(props.title, "Execution plan")}
+      steps={steps}
+      defaultOpen={props.defaultOpen !== false}
+    />
+  );
+}
+function Changeset(props: WidgetComponentProps) {
+  const files: ChangesetFile[] = Array.isArray(props.files)
+    ? props.files.flatMap((item) => {
+        if (!isRecord(item) || typeof item.path !== "string") return [];
+        const status =
+          item.status === "added" ||
+          item.status === "modified" ||
+          item.status === "deleted" ||
+          item.status === "renamed"
+            ? item.status
+            : undefined;
+        return [{
+          path: item.path,
+          previousPath: typeof item.previousPath === "string" ? item.previousPath : undefined,
+          status,
+          additions: num(item.additions),
+          deletions: num(item.deletions),
+          diff: typeof item.diff === "string" ? item.diff : undefined,
+          before: typeof item.before === "string" ? item.before : undefined,
+          after: typeof item.after === "string" ? item.after : undefined,
+        }];
+      })
+    : [];
+  return (
+    <ChangesetWidget
+      {...common(props)}
+      title={str(props.title, "Changed files")}
+      files={files}
+      branch={typeof props.branch === "string" ? props.branch : undefined}
+      prUrl={typeof props.prUrl === "string" ? props.prUrl : undefined}
+      defaultOpen={props.defaultOpen !== false}
+    />
+  );
+}
+function TestResults(props: WidgetComponentProps) {
+  const cases: TestCase[] = Array.isArray(props.cases)
+    ? props.cases.flatMap((item) => {
+        if (!isRecord(item) || typeof item.name !== "string") return [];
+        const status =
+          item.status === "passed" ||
+          item.status === "failed" ||
+          item.status === "skipped" ||
+          item.status === "running"
+            ? item.status
+            : "passed";
+        return [{
+          name: item.name,
+          suite: typeof item.suite === "string" ? item.suite : undefined,
+          status,
+          durationMs: intOrNull(item.durationMs),
+          error: typeof item.error === "string" ? item.error : undefined,
+          file: typeof item.file === "string" ? item.file : undefined,
+          line: num(item.line),
+        }];
+      })
+    : [];
+  return (
+    <TestResultsWidget
+      {...common(props)}
+      title={str(props.title, "Test results")}
+      command={typeof props.command === "string" ? props.command : undefined}
+      cases={cases}
+      passed={num(props.passed)}
+      failed={num(props.failed)}
+      skipped={num(props.skipped)}
+      defaultOpen={props.defaultOpen !== false}
+    />
+  );
+}
+function PullRequest(props: WidgetComponentProps) {
+  const checks: PrCheck[] = Array.isArray(props.checks)
+    ? props.checks.flatMap((item) => {
+        if (!isRecord(item) || typeof item.name !== "string") return [];
+        const status =
+          item.status === "passed" ||
+          item.status === "failed" ||
+          item.status === "running"
+            ? item.status
+            : "pending";
+        return [{
+          name: item.name,
+          status,
+          url: typeof item.url === "string" ? item.url : undefined,
+          durationMs: intOrNull(item.durationMs),
+        }];
+      })
+    : [];
+  const status =
+    props.status === "merged" || props.status === "draft" || props.status === "closed"
+      ? props.status
+      : "open";
+  return (
+    <PullRequestWidget
+      title={str(props.title, "Pull Request")}
+      number={num(props.number)}
+      url={typeof props.url === "string" ? props.url : undefined}
+      status={status}
+      headBranch={typeof props.headBranch === "string" ? props.headBranch : undefined}
+      baseBranch={typeof props.baseBranch === "string" ? props.baseBranch : undefined}
+      additions={num(props.additions)}
+      deletions={num(props.deletions)}
+      changedFiles={num(props.changedFiles)}
+      checks={checks}
+    />
+  );
+}
+function BrowserPreview(props: WidgetComponentProps) {
+  const consoleLogs: BrowserConsoleEntry[] = Array.isArray(props.consoleLogs)
+    ? props.consoleLogs.flatMap((item) => {
+        if (!isRecord(item) || typeof item.text !== "string") return [];
+        const level = item.level === "warn" || item.level === "error" ? item.level : "log";
+        return [{ level, text: item.text }];
+      })
+    : [];
+  const viewport =
+    props.viewport === "tablet" || props.viewport === "mobile" ? props.viewport : "desktop";
+  return (
+    <BrowserPreviewWidget
+      url={str(props.url)}
+      title={str(props.title, "Live preview")}
+      viewport={viewport}
+      consoleLogs={consoleLogs}
+      height={num(props.height)}
+    />
+  );
+}
+function parseTreeNodes(value: unknown): FileTreeNode[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((item) => {
+    if (!isRecord(item) || typeof item.name !== "string" || typeof item.path !== "string") return [];
+    const kind = item.kind === "directory" ? "directory" : "file";
+    const status =
+      item.status === "added" ||
+      item.status === "modified" ||
+      item.status === "deleted" ||
+      item.status === "untracked"
+        ? item.status
+        : undefined;
+    return [{
+      name: item.name,
+      path: item.path,
+      kind,
+      status,
+      size: num(item.size),
+      children: kind === "directory" ? parseTreeNodes(item.children) : undefined,
+    }];
+  });
+}
+function FileTree(props: WidgetComponentProps) {
+  return (
+    <FileTreeWidget
+      root={typeof props.root === "string" ? props.root : undefined}
+      nodes={parseTreeNodes(props.nodes)}
+      selectedPath={typeof props.selectedPath === "string" ? props.selectedPath : undefined}
+      defaultExpandedDepth={num(props.defaultExpandedDepth)}
+    />
+  );
+}
 /** Defaults are always available; a host registry can override any name. */
 export const prebuiltWidgets: ChatWidgetRegistry = {
   artifact: { name: "artifact", component: Artifact, shell: false },
@@ -210,4 +409,12 @@ export const prebuiltWidgets: ChatWidgetRegistry = {
   asked: { name: "asked", component: Asked, shell: false },
   terminal: { name: "terminal", component: Terminal, shell: false },
   approval: { name: "approval", component: Approval, shell: false },
+  plan: { name: "plan", component: Plan, shell: false },
+  todo: { name: "todo", component: Plan, shell: false },
+  changeset: { name: "changeset", component: Changeset, shell: false },
+  "diff-summary": { name: "diff-summary", component: Changeset, shell: false },
+  "test-results": { name: "test-results", component: TestResults, shell: false },
+  "pull-request": { name: "pull-request", component: PullRequest, shell: false },
+  "browser-preview": { name: "browser-preview", component: BrowserPreview, shell: false },
+  "file-tree": { name: "file-tree", component: FileTree, shell: false },
 };
