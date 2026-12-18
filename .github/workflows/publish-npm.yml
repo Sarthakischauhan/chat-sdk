@@ -80,6 +80,15 @@ jobs:
               echo "Already published: $package@$version"
               continue
             fi
+            # Trusted publishing cannot create a package. The first version has to be published once by hand.
+            if ! npm view "$package" name >/dev/null 2>&1; then
+              if [ "$package" = "@sarchauhan/chat" ]; then
+                echo "::error::$package does not exist on npm yet. Publish  the first version manually, then configure its trusted publisher."
+                exit 1
+              fi
+              echo "::warning::$package does not exist on npm yet; skipping. Publish it once manually, then configure trusted publishing."
+              continue
+            fi
             echo "Publishing $package@$version"
             npm publish --workspace "$package" --access public
           done

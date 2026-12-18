@@ -34,7 +34,7 @@ Important: workspace manifests use **exact** internal dependency versions. The r
 
 The workflow checks the release commit is on `main`, runs build/typecheck/unit/Storybook/package checks, and publishes in dependency order:
 `protocol → adapter → adapter-ai-sdk → chat-tui → chat`.
-Packages already published at the workspace version are skipped, except `@sarchauhan/chat`: a duplicate chat version fails. Publishing via trusted OIDC generates npm provenance for public packages.
+Packages already published at the workspace version are skipped, except `@sarchauhan/chat`: a duplicate chat version fails. A package that does not exist on npm yet is also skipped, except `@sarchauhan/chat`, because trusted publishing cannot create a package. Publish that first version manually, then configure its trusted publisher. Publishing via trusted OIDC generates npm provenance for public packages.
 
 If publishing fails partway through, previously published npm versions cannot be deleted or overwritten. Correct the issue and prepare a new release tag/version as necessary.
 
