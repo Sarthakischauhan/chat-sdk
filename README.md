@@ -1,6 +1,22 @@
-# Chat SDK
+# Chat SDK · React chat UI for AI agents
 
-A package-first TypeScript workspace for embeddable chat interfaces. React UI, terminal UI, backend adapters, and the event protocol are independently built packages. Next.js apps are examples, not the SDK runtime.
+Stream assistant messages, render tool calls as code diffs or search results, and ask the user for input inside a conversation. Use the React components with your own backend, the AI SDK adapter or Symphony.
+
+[Examples and API notes](https://www.sarchauhan.dev/projects/chat-sdk) · [React quick start](packages/chat/README.md#quick-start) · [npm](https://www.npmjs.com/package/@sarchauhan/chat)
+
+## Try chat without a model key
+
+```sh
+git clone https://github.com/Sarthakischauhan/chat-sdk.git
+cd chat-sdk
+npm ci
+npm run build
+npm run dev:ai-sdk
+```
+
+Choose the mock provider in the [Next.js example](examples/next-ai-sdk/README.md). For individual components, run `npm run storybook` from the repository root. Next.js is only needed for the example apps.
+
+## Packages
 
 | Package | Path | Purpose |
 | --- | --- | --- |
