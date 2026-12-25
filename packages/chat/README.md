@@ -2,6 +2,8 @@
 
 An embeddable React chat package with streaming messages, themes, tool views, and interactive widgets. Bring any backend through `ChatAdapter`; Next.js is only used by the example apps.
 
+[Run the mock app without a key](https://github.com/Sarthakischauhan/chat-sdk#try-chat-without-a-model-key) · [Tool views](#computed-tool-views) · [Subagent UI](#integrated-subagents)
+
 ## Install
 
 ```sh
@@ -21,7 +23,11 @@ import "@sarchauhan/chat/styles.css";
 
 const adapter: ChatAdapter = {
   async *sendMessage() {
-    yield { id: "reply-1", role: "assistant", parts: [{ type: "text", text: "Hello!" }] };
+    const id = crypto.randomUUID();
+    for (const text of ["Reading files…", "Read 3 files. Ready to review."]) {
+      yield { id, role: "assistant" as const, parts: [{ type: "text" as const, text }] };
+      await new Promise((resolve) => setTimeout(resolve, 400));
+    }
   },
 };
 
@@ -30,14 +36,9 @@ export function App() {
 }
 ```
 
-See the sections below for built-in widgets, adapter payloads, and artifact/subagent rendering.
-
-```tsx
-import { Chat } from "@sarchauhan/chat";
-import "@sarchauhan/chat/styles.css";
-
-<Chat adapter={adapter} />;
-```
+The example simulates two snapshots in a browser without calling a model.
+Keep the same message ID as the text changes. Generate a new ID for the next
+reply. Replace the timer with your backend stream when you connect an agent.
 
 ## Composer and theming
 
